@@ -31,7 +31,7 @@ import (
 
 	"golang.org/x/sync/errgroup"
 
-	agilepool "github.com/Yiming1997/agilePool"
+	agilepool "github.com/Yiming1997/agilePool/v2"
 	"github.com/alitto/pond/v2"
 	"github.com/panjf2000/ants/v2"
 )
@@ -294,7 +294,7 @@ func BenchmarkAgilePoolMultiMinHeap(b *testing.B) {
 	pools := make([]*agilepool.Pool, numPools)
 	for i := 0; i < numPools; i++ {
 		pools[i] = agilepool.NewPool(agilepool.NewConfig(
-			agilepool.WithWorkerNumCapacity(PoolCap / int64(numPools)),
+			agilepool.WithWorkerNumCapacity(PoolCap/int64(numPools)),
 			agilepool.WithIdleContainerType(agilepool.MinHeapType),
 		))
 	}
@@ -325,7 +325,7 @@ func BenchmarkAgilePoolMultiLinkedList(b *testing.B) {
 	pools := make([]*agilepool.Pool, numPools)
 	for i := 0; i < numPools; i++ {
 		pools[i] = agilepool.NewPool(agilepool.NewConfig(
-			agilepool.WithWorkerNumCapacity(PoolCap / int64(numPools)),
+			agilepool.WithWorkerNumCapacity(PoolCap/int64(numPools)),
 			agilepool.WithIdleContainerType(agilepool.LinkedListType),
 		))
 	}
@@ -485,7 +485,7 @@ func BenchmarkAgilePoolMultiThroughputMinHeap(b *testing.B) {
 	pools := make([]*agilepool.Pool, numPools)
 	for i := 0; i < numPools; i++ {
 		pools[i] = agilepool.NewPool(agilepool.NewConfig(
-			agilepool.WithWorkerNumCapacity(PoolCap / int64(numPools)),
+			agilepool.WithWorkerNumCapacity(PoolCap/int64(numPools)),
 			agilepool.WithIdleContainerType(agilepool.MinHeapType),
 		))
 	}
@@ -509,7 +509,7 @@ func BenchmarkAgilePoolMultiThroughputLinkedList(b *testing.B) {
 	pools := make([]*agilepool.Pool, numPools)
 	for i := 0; i < numPools; i++ {
 		pools[i] = agilepool.NewPool(agilepool.NewConfig(
-			agilepool.WithWorkerNumCapacity(PoolCap / int64(numPools)),
+			agilepool.WithWorkerNumCapacity(PoolCap/int64(numPools)),
 			agilepool.WithIdleContainerType(agilepool.LinkedListType),
 		))
 	}
@@ -638,7 +638,7 @@ func BenchmarkParallelAgilePoolMultiMinHeap(b *testing.B) {
 	pools := make([]*agilepool.Pool, numPools)
 	for i := 0; i < numPools; i++ {
 		pools[i] = agilepool.NewPool(agilepool.NewConfig(
-			agilepool.WithWorkerNumCapacity(PoolCap / int64(numPools)),
+			agilepool.WithWorkerNumCapacity(PoolCap/int64(numPools)),
 			agilepool.WithIdleContainerType(agilepool.MinHeapType),
 		))
 	}
@@ -664,7 +664,7 @@ func BenchmarkParallelAgilePoolMultiLinkedList(b *testing.B) {
 	pools := make([]*agilepool.Pool, numPools)
 	for i := 0; i < numPools; i++ {
 		pools[i] = agilepool.NewPool(agilepool.NewConfig(
-			agilepool.WithWorkerNumCapacity(PoolCap / int64(numPools)),
+			agilepool.WithWorkerNumCapacity(PoolCap/int64(numPools)),
 			agilepool.WithIdleContainerType(agilepool.LinkedListType),
 		))
 	}
@@ -684,7 +684,3 @@ func BenchmarkParallelAgilePoolMultiLinkedList(b *testing.B) {
 		}
 	})
 }
-
-
-
-

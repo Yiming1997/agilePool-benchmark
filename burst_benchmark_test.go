@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	agilepool "github.com/Yiming1997/agilePool"
+	agilepool "github.com/Yiming1997/agilePool/v2"
 	"github.com/alitto/pond/v2"
 	"github.com/panjf2000/ants/v2"
 )
@@ -373,7 +373,7 @@ func BenchmarkAgilePoolBurstMultiMinHeap(b *testing.B) {
 			pools[p] = agilepool.NewPool(agilepool.NewConfig(
 				agilepool.WithCleanPeriod(500*time.Millisecond),
 				agilepool.WithTaskQueueSize(10000),
-				agilepool.WithWorkerNumCapacity(20000 / int64(numPools)),
+				agilepool.WithWorkerNumCapacity(20000/int64(numPools)),
 				agilepool.WithIdleContainerType(agilepool.MinHeapType),
 			))
 		}
@@ -439,7 +439,7 @@ func BenchmarkAgilePoolBurstMultiLinkedList(b *testing.B) {
 			pools[p] = agilepool.NewPool(agilepool.NewConfig(
 				agilepool.WithCleanPeriod(500*time.Millisecond),
 				agilepool.WithTaskQueueSize(10000),
-				agilepool.WithWorkerNumCapacity(20000 / int64(numPools)),
+				agilepool.WithWorkerNumCapacity(20000/int64(numPools)),
 				agilepool.WithIdleContainerType(agilepool.LinkedListType),
 			))
 		}
