@@ -13,6 +13,7 @@ import (
 
 	agilepool "github.com/Yiming1997/agilePool/v2"
 	"github.com/alitto/pond/v2"
+	gopool "github.com/devchat-ai/gopool"
 	"github.com/panjf2000/ants/v2"
 )
 
@@ -249,6 +250,58 @@ func BenchmarkPondBurst(b *testing.B) {
 
 		submitWG.Wait()
 		pool.StopAndWait()
+		b.Logf("Total submitted tasks: %d", atomic.LoadInt64(&submittedCount))
+	}
+}
+
+func BenchmarkGopoolBurst(b *testing.B) {
+	const (
+		submitterCount  = 20000
+		baseRatePerSec  = 200000
+		burstRatePerSec = 1500000
+		tickInterval    = time.Millisecond
+		ticksPerSec     = int(time.Second / tickInterval)
+		basePerTick     = baseRatePerSec / ticksPerSec
+		burstPerTick    = burstRatePerSec / ticksPerSec
+		numShards       = 10
+	)
+
+	phases := []phase{
+		{ticks: 2 * ticksPerSec, tokens: basePerTick / numShards},
+		{ticks: 2 * ticksPerSec, tokens: burstPerTick / numShards},
+		{ticks: 2 * ticksPerSec, tokens: basePerTick / numShards},
+		{ticks: 2 * ticksPerSec, tokens: burstPerTick / numShards},
+		{ticks: 2 * ticksPerSec, tokens: basePerTick / numShards},
+	}
+
+	for i := 0; i < b.N; i++ {
+		b.ReportAllocs()
+		pool := gopool.NewGoPool(20000, gopool.WithTaskQueueSize(10000000))
+		var submittedCount int64
+		var submitWG sync.WaitGroup
+
+		submittersPerShard := submitterCount / numShards
+		for s := 0; s < numShards; s++ {
+			tokenCh := make(chan struct{}, 10000)
+			go dispenseTokens(b, s, tokenCh, phases, tickInterval)
+			for g := 0; g < submittersPerShard; g++ {
+				submitWG.Add(1)
+				go func() {
+					defer submitWG.Done()
+					for range tokenCh {
+						atomic.AddInt64(&submittedCount, 1)
+						pool.AddTask(func() (interface{}, error) {
+							time.Sleep(10 * time.Millisecond)
+							return nil, nil
+						})
+					}
+				}()
+			}
+		}
+
+		submitWG.Wait()
+		pool.Wait()
+		pool.Release()
 		b.Logf("Total submitted tasks: %d", atomic.LoadInt64(&submittedCount))
 	}
 }

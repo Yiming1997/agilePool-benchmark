@@ -33,6 +33,7 @@ import (
 
 	agilepool "github.com/Yiming1997/agilePool/v2"
 	"github.com/alitto/pond/v2"
+	gopool "github.com/devchat-ai/gopool"
 	"github.com/panjf2000/ants/v2"
 )
 
@@ -286,6 +287,26 @@ func BenchmarkPondPool(b *testing.B) {
 	}
 }
 
+func BenchmarkGopool(b *testing.B) {
+	var wg sync.WaitGroup
+	pool := gopool.NewGoPool(PoolCap)
+	defer pool.Release()
+
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		wg.Add(RunTimes)
+		for j := 0; j < RunTimes; j++ {
+			pool.AddTask(func() (interface{}, error) {
+				demoFunc()
+				wg.Done()
+				return nil, nil
+			})
+		}
+		wg.Wait()
+	}
+}
+
 // ------------- Multi-Pool (RoundRobin, 10 pools) -------------
 
 func BenchmarkAgilePoolMultiMinHeap(b *testing.B) {
@@ -478,6 +499,24 @@ func BenchmarkPondPoolThroughput(b *testing.B) {
 	}
 }
 
+func BenchmarkGopoolThroughput(b *testing.B) {
+	pool := gopool.NewGoPool(PoolCap)
+	defer pool.Release()
+
+	taskFunc := func() (interface{}, error) {
+		time.Sleep(time.Duration(BenchParam) * time.Millisecond)
+		return nil, nil
+	}
+
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		for j := 0; j < RunTimes; j++ {
+			pool.AddTask(taskFunc)
+		}
+	}
+}
+
 // ------------- Parallel (b.RunParallel) -------------
 
 func BenchmarkAgilePoolMultiThroughputMinHeap(b *testing.B) {
@@ -629,6 +668,24 @@ func BenchmarkParallelPondPool(b *testing.B) {
 	b.RunParallel(func(pb *testing.PB) {
 		for pb.Next() {
 			pool.Submit(demoFunc)
+		}
+	})
+}
+
+func BenchmarkParallelGopool(b *testing.B) {
+	pool := gopool.NewGoPool(PoolCap)
+	defer pool.Release()
+
+	taskFunc := func() (interface{}, error) {
+		time.Sleep(time.Duration(BenchParam) * time.Millisecond)
+		return nil, nil
+	}
+
+	b.ReportAllocs()
+	b.ResetTimer()
+	b.RunParallel(func(pb *testing.PB) {
+		for pb.Next() {
+			pool.AddTask(taskFunc)
 		}
 	})
 }
